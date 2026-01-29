@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,6 +40,27 @@ public class Node {
    */
   public Node(List<Integer> list) {
     // TODO: implement this
+    // Check for illegal argument exception
+    if (list.isEmpty() || list.equals(null)) {
+      throw new IllegalArgumentException("Invalid argument, please provide a populated or non-null array.");
+    }
+
+    // Set the value of the 'head' to the first element in the array
+    this.value = list.get(0);
+    Node curr = this;
+    
+    // Iterate the array creating the nodes in chained order
+    for (int i = 1; i < list.size(); i++) {
+      // Create the next node and assign appropriate value
+      curr.next = new Node(list.get(i));
+
+      // Set the previous node
+      curr.next.prev = curr;
+
+      // Mode the current pointer to the next node
+      curr = curr.next;
+    }
+
   }
 
   /**
@@ -49,6 +71,24 @@ public class Node {
    */
   public List<Integer> toList() {
     // TODO: Implement this
-    return null;
+    // Check for null node calls
+    if (this.equals(null)) {
+      throw new NullPointerException("Node is null, cannot conver to array");
+    }
+
+    // Create a list to store integer values from linked list 
+    List<Integer> list = new ArrayList<>();
+
+    // Pointer variable to traverse linked list
+    Node curr = this;
+
+    // Iterate through the node list adding values to the array
+    while (curr != null) {
+      list.add(curr.value);
+      curr = curr.next;
+    }
+
+    // Return the populate list
+    return list;
   }
 }
