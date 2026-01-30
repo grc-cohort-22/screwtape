@@ -1,5 +1,7 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -105,9 +107,25 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public Map<Integer, Integer> bracketMap(String program) {
-    // TODO: Implement this
-    // Hint: use a stack
-    return null;
+    Map<Integer, Integer> myMap = new HashMap<>();
+    Stack<Integer> openings = new Stack<>();
+    for(int i = 0; i < program.length(); i++){
+      char current = program.charAt(i);
+      if(current == '['){
+          openings.push(i);
+      }else if(current == ']'){
+        if(openings.isEmpty()){
+           throw new IllegalArgumentException("Program contains unmatched brackets");
+        }
+        int openingIndex = openings.pop();
+        myMap.put(i, openingIndex);
+        }
+      }
+
+    if(!openings.isEmpty()){
+      throw new IllegalArgumentException("Program contains unmatched brackets");
+    }
+    return myMap;
   }
 
   /**
@@ -129,8 +147,43 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public String execute(String program) {
-    // TODO: Implement this
-    // If you get stuck, you can look at hint.md for a hint
-    return null;
+    String output = "";
+    Map<Integer,Integer> brackets = new HashMap<>();
+    brackets = bracketMap(program);
+
+    for(int i = 0; i < program.length(); i++){
+      char c = program.charAt(i);
+      if(c == '+'){
+        this.tapePointer.value++;
+      }
+      if(c == '-'){
+        this.tapePointer.value--;
+      }
+      if(c == '<'){
+        if(tapePointer.prev == null){
+          Node prevNode = new Node(0);
+          prevNode.next = tapePointer;
+          tapePointer.prev = prevNode;
+        }
+        this.tapePointer = tapePointer.prev;
+        this.tapeHead = tapePointer;
+      }
+       if(c == '>'){
+        if(tapePointer.next == null){
+          Node nextNode = new Node(0);
+          nextNode.prev = tapePointer;
+          tapePointer.next = nextNode;
+        }
+        this.tapePointer = tapePointer.next;
+      }
+      if(c == '.'){
+        char character = (char) this.tapePointer.value;
+        output += Character.toString(character);
+      }
+      if(c == ']' && this.tapePointer.value != 0){
+        i = brackets.get(i);
+      }
+    }
+    return output;
   }
 }

@@ -43,7 +43,36 @@ class NodeTest {
 
   
   // TODO: Add test for list constructor when passed null list
+   @Test
+  void testListWithNull() {
+
+  assertThrows(
+        NullPointerException.class,
+        () -> new Node(null),
+        "Expected constructor to throw NullPointerException for an empty list."
+    );
+  }
+
   // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+
+    @Test
+    void testListConstructorWithNegativeValues() {
+ // Arrange
+    List<Integer> values = List.of(-5, -7, -3);
+
+    // Act
+    Node head = new Node(values);
+
+    // Assert
+    assertEquals(-5, head.value);
+    assertNotNull(head.next);
+    assertEquals(-7, head.next.value);
+    assertNotNull(head.next.next);
+    assertEquals(-3, head.next.next.value);
+    assertNull(head.next.next.next);
+    assertEquals(head, head.next.prev);
+    assertEquals(head.next, head.next.next.prev);
+  }
 
 
   // -------- WAVE 2 -------
@@ -68,5 +97,23 @@ class NodeTest {
   }
 
   // TODO: Add test for Node with no next or prev
+  @Test
+  void testToListSingleNode(){
+    Node head = new Node(100);
+
+    List<Integer> values = head.toList();
+
+    assertEquals(List.of(100), values);
+  }
   // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  @Test
+  void testToListWithDuplicateValues(){
+    List<Integer> values = List.of(5, 5, 5,5,5);
+    Node head = new Node(values);
+
+    List<Integer> values1 = head.toList();
+
+    assertEquals(List.of(5, 5, 5,5,5), values1);
+  }
+
 }
