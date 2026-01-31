@@ -80,17 +80,17 @@ class NodeTest {
     assertNull(node.prev);
     assertEquals(List.of(1), values);
   }
-  
+
   @Test
   void testListConstructorWithSingleValue() {
     // Arrange
-    List<Integer> values = List.of(42);
+    List<Integer> values = List.of(1);
 
     // Act
     Node head = new Node(values);
 
     // Assert
-    assertEquals(42, head.value);
+    assertEquals(1, head.value);
     assertNull(head.prev);
     assertNull(head.next);
   }
