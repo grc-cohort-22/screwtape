@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,7 +39,24 @@ public class Node {
    * @throws IllegalArgumentException If the list is null or empty.
    */
   public Node(List<Integer> list) {
-    // TODO: implement this
+    if (list == null || list.size() == 0) throw new IllegalArgumentException("The list is empty.");
+    
+    if (list.size() == 1){
+      this.value = list.get(0);
+    } else {
+      // TODO: implement this
+      this.value = list.get(0);
+
+      Node current = this;
+
+      for (int i = 1; i < list.size(); i++){
+        Node newNode = new Node(list.get(i));
+        current.next = newNode;
+        newNode.prev = current;
+        current = current.next;
+      }
+    }
+    
   }
 
   /**
@@ -49,6 +67,19 @@ public class Node {
    */
   public List<Integer> toList() {
     // TODO: Implement this
-    return null;
+    List<Integer> numList = new ArrayList<>();
+    Node current = this;
+
+    //first I need to make sure I'm all the way to the left
+    while (current.prev != null){
+      current = current.prev;
+    }
+    
+    while (current != null){
+      numList.add(current.value);
+      current = current.next;
+    }
+
+    return numList;
   }
 }

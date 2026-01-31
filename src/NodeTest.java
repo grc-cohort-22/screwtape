@@ -61,12 +61,37 @@ class NodeTest {
     tail.prev = middle;
 
     // Act
-    List<Integer> values = head.toList();
+  List<Integer> values = head.toList();
 
-    // Assert
-    assertEquals(List.of(5, 7, 3), values);
+  // Assert
+  assertEquals(List.of(5, 7, 3), values);
   }
 
-  // TODO: Add test for Node with no next or prev
-  // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  @Test
+  void testToListWithSingleNodeNoNextOrPrev() {
+    // Arrange
+    Node node = new Node(1);
+
+    // Act
+    List<Integer> values = node.toList();
+
+    // Assert
+    assertNull(node.next);
+    assertNull(node.prev);
+    assertEquals(List.of(1), values);
+  }
+
+  @Test
+  void testListConstructorWithSingleValue() {
+    // Arrange
+    List<Integer> values = List.of(1);
+
+    // Act
+    Node head = new Node(values);
+
+    // Assert
+    assertEquals(1, head.value);
+    assertNull(head.prev);
+    assertNull(head.next);
+  }
 }
