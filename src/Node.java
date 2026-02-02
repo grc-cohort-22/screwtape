@@ -1,3 +1,4 @@
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -38,7 +39,21 @@ public class Node {
    * @throws IllegalArgumentException If the list is null or empty.
    */
   public Node(List<Integer> list) {
-    // TODO: implement this
+
+    if (list == null || list.isEmpty()) {
+      throw new IllegalArgumentException();
+    }
+
+    this.value = list.getFirst();
+    Node tail = this;
+
+    for (int i = 1; i<list.size(); i++) {
+      Node newTail = new Node(list.get(i));
+      newTail.prev = tail; // connect right to left
+      tail.next = newTail; // connect left to right
+      tail = tail.next;
+
+    }
   }
 
   /**
@@ -48,7 +63,12 @@ public class Node {
    * @return A list of integers representing the values in the linked list.
    */
   public List<Integer> toList() {
-    // TODO: Implement this
-    return null;
+    List<Integer> nodeList = new LinkedList<>();
+    Node current = this;
+    while(current != null) {
+      nodeList.add(current.value);
+      current = current.next;
+    }
+    return nodeList;
   }
 }
