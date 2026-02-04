@@ -1,5 +1,7 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -107,7 +109,24 @@ public class ScrewtapeInterpreter {
   public Map<Integer, Integer> bracketMap(String program) {
     // TODO: Implement this
     // Hint: use a stack
-    return null;
+    Stack<Integer> bracket = new Stack<>();
+    Map<Integer, Integer> map = new HashMap<>();
+    for (int i = 0; i < program.length(); i++) {
+      char c = program.charAt(i);
+      if (c == '[') {
+        bracket.push(i);
+      } else if (c == ']') {
+        if (bracket.isEmpty()) {
+          throw new IllegalArgumentException();
+        }
+        int open = bracket.pop();
+        map.put(i, open);
+      }
+    }
+    if (!bracket.isEmpty()) {
+      throw new IllegalArgumentException();
+    }
+    return map;
   }
 
   /**
@@ -131,6 +150,44 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    return null;
+
+    Map<Integer, Integer> bracket = bracketMap(program);
+
+    tapeHead = new Node(0);
+    tapePointer = tapeHead;
+
+    StringBuilder output = new StringBuilder();
+
+    for (int i = 0; i < program.length(); i++) {
+      char c = program.charAt(i);
+      
+      if (c == '>') {
+        if (tapePointer.next == null) {
+          Node temp = new Node(0);
+          tapePointer.next = temp;
+          temp.prev = tapePointer;
+        }
+        tapePointer = tapePointer.next;
+      } else if (c == '<') {
+        if (tapePointer.prev == null) {
+          Node temp = new Node(0);
+          tapePointer.prev = temp;
+          temp.next = tapePointer;
+          tapeHead = temp;
+        }
+        tapePointer = tapePointer.prev;
+      } else if (c == '+') {
+        tapePointer.value++;
+      } else if (c == '-') {
+        tapePointer.value--;
+      } else if (c == '.') {
+        output.append((char) tapePointer.value);
+      } else if (c == ']') {
+        if (tapePointer.value != 0) {
+          i = bracket.get(i) - 1;
+        }
+      }
+    }
+    return output.toString();
   }
 }
