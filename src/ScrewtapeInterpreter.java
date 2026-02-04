@@ -182,20 +182,21 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    int instructionPointer = 0;
+    // int instructionPointer = 0;
     String outputString = "";
     char[] charProgram = program.toCharArray();
-    while (instructionPointer < charProgram.length) {
+    for (int instructionPointer = 0; instructionPointer < charProgram.length; instructionPointer++) {
+
       if (program.charAt(instructionPointer) == '+') {
 
         // increase the value of currrent node by the value of 1
         tapePointer.value++;
-        instructionPointer++;
 
       }
-      // if (program.charAt(instructionPointer) == '-') {
+      if (program.charAt(instructionPointer) == '-') {
+        tapePointer.value--;
 
-      // }
+      }
       // if (program.charAt(instructionPointer) == '>') {
 
       // }
