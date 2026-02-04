@@ -71,6 +71,7 @@ public class Node {
    */
   public List<Integer> toList() {
     // TODO: Implement this
+    // System.out.println(next.value);
     List<Integer> newList = new ArrayList<>();
     Node current = this;
 

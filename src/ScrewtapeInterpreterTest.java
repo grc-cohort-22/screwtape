@@ -24,9 +24,20 @@ class ScrewtapeInterpreterTest {
   }
 
   // TODO: Implement more tests for bracketMap
-
   // At a bare minimum, implement the other examples from the Javadoc and at least
   // one more you come up with
+  @Test
+  void testMissingClosingBracket() {
+    // Arrange
+    ScrewtapeInterpreter interpreter = new ScrewtapeInterpreter();
+    String program = ">[[+>[+-]<]";
+
+    // Assert
+    // missing one ']'
+    assertThrows(IllegalArgumentException.class, () -> {
+      interpreter.bracketMap(program);
+    });
+  }
 
   @Test
   void testAdd() {
