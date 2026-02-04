@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,7 +39,25 @@ public class Node {
    * @throws IllegalArgumentException If the list is null or empty.
    */
   public Node(List<Integer> list) {
-    // TODO: implement this
+
+    // throws exception if list is null or empty 
+    if (list == null || list.isEmpty()){
+      throw new IllegalArgumentException();
+    }
+
+    // set this nodes value to first element in list
+    this.value = list.get(0);
+    Node current = this;
+    
+    // iterate through list starting at index 1 
+    for (int i = 1; i < list.size(); i++) {
+      Node newNode = new Node(list.get(i)); // create a new Node for this value
+
+      current.next = newNode; // link current node's next to newNode
+      newNode.prev = current; // link newNode's prev back to current node 
+
+      current = newNode; // move current to newNode 
+    }
   }
 
   /**
@@ -48,7 +67,18 @@ public class Node {
    * @return A list of integers representing the values in the linked list.
    */
   public List<Integer> toList() {
-    // TODO: Implement this
-    return null;
+
+    // create empty ArrayList to populate
+    List<Integer> newList = new ArrayList<>(); 
+
+    // start at given node
+    Node current = this;
+
+    // loop if there is a node
+    while(current != null) {
+      newList.add(current.value); // add each node's value to newList
+      current = current.next; // move onto the next node
+    }
+    return newList; // return newList 
   }
 }

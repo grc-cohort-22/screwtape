@@ -1,5 +1,7 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -105,12 +107,40 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public Map<Integer, Integer> bracketMap(String program) {
-    // TODO: Implement this
-    // Hint: use a stack
-    return null;
+
+    // create a map to store matching brackets
+    Map<Integer, Integer> bracketMap = new HashMap<Integer, Integer>();
+
+    // create stack to keep track of opening brackets
+    Stack<Integer> openings = new Stack<>();
+
+    // iterate through each character in the program
+    for (int i = 0; i < program.length(); i++){
+      char current = program.charAt(i); 
+
+      // found opening bracket - push its index into stack
+      if (current == '[') {
+        openings.push(i); 
+      } 
+      // found closing bracket - must match most recent opening bracket
+      if (current == ']') {
+        if (openings.empty()) { // throw exception if no opening bracket match 
+          throw new IllegalArgumentException();
+        }
+          int openingIndex = openings.pop(); // pop last opening bracket index 
+          bracketMap.put(i, openingIndex); // store the pair in the map 
+        } 
+    }
+
+    // if stack not empty, there were unmatched openings 
+    if (!openings.empty()){
+      throw new IllegalArgumentException();
+    }
+    
+    return bracketMap; 
   }
 
-  /**
+  /*
    * Executes a Screwtape program and returns the output as a string.
    * 
    * The Screwtape program is executed by interpreting its commands sequentially. The memory tape is dynamically 
@@ -129,8 +159,61 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public String execute(String program) {
-    // TODO: Implement this
-    // If you get stuck, you can look at hint.md for a hint
-    return null;
+
+    int instructionPointer = 0; // keeps track of position in the program 
+    String outputString = ""; // stores characters output
+
+    // create map of matching brackets so we can loop 
+    Map<Integer, Integer> loop = bracketMap(program);
+
+    while (instructionPointer < program.length()) {
+      char current = program.charAt(instructionPointer); // current position 
+
+      // increment value at current position
+      if (current == '+') {
+        tapePointer.value++;
+      }
+
+      // decrement value at current position 
+      if (current == '-') {
+        tapePointer.value--;
+      }
+
+      // move pointer right, create a new node if needed
+      if (current == '>') {
+        if (tapePointer.next == null) { 
+          tapePointer.next = new Node(0);
+          tapePointer.next.prev = tapePointer;
+        }
+        tapePointer = tapePointer.next; // move right 
+      }
+      
+      // move pointer left, create a new node if needed 
+      if (current == '<') {
+        if (tapePointer.prev == null) { 
+          tapePointer.prev = new Node(0);
+          tapePointer.prev.next = tapePointer;
+          tapeHead = tapePointer.prev; // new head 
+        }
+        tapePointer = tapePointer.prev; // move left
+      }
+
+      // output the ASCII character at current value 
+      if (current == '.') {
+        outputString += (char) tapePointer.value;
+      }
+
+      // if current value is not zero, move back to matching '['
+      if (current == ']') {
+        if (tapePointer.value != 0) {
+          instructionPointer = loop.get(instructionPointer);
+        }
+      }
+
+      // move to the next position
+      instructionPointer++;
+    }
+
+    return outputString; // return output 
   }
 }
