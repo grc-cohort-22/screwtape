@@ -183,7 +183,7 @@ public class ScrewtapeInterpreter {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
     // int instructionPointer = 0;
-    String outputString = "";
+    StringBuilder outputString = new StringBuilder();
     char[] charProgram = program.toCharArray();
 
     for (int instructionPointer = 0; instructionPointer < charProgram.length; instructionPointer++) {
@@ -220,8 +220,13 @@ public class ScrewtapeInterpreter {
 
       }
 
+      if (program.charAt(instructionPointer) == '.') {
+        outputString.append((char) tapePointer.value);
+
+      }
+
     }
 
-    return null;
+    return outputString.toString();
   }
 }
