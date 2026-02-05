@@ -1,5 +1,8 @@
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -106,8 +109,41 @@ public class ScrewtapeInterpreter {
    */
   public Map<Integer, Integer> bracketMap(String program) {
     // TODO: Implement this
+    // closed]key value[ opening
     // Hint: use a stack
-    return null;
+    // loop through the string using char
+    Map<Integer, Integer> map = new HashMap<>();
+    // Stack<Character> stack = new Stack<>();
+    Stack<Integer> indexStack = new Stack<>();
+
+    Character currentChar;
+    for(int i = 0; i < program.length(); i++){
+      //[[]]
+      if (program.charAt(i) == '[' || program.charAt(i) == ']') {
+        currentChar = program.charAt(i);
+
+        if (currentChar == '[') {
+          // indexArray.add(i);
+          indexStack.add(i);
+        } else if (currentChar == ']' && indexStack.isEmpty()){
+          throw new IllegalArgumentException();
+        } else if(currentChar == ']'){
+          int lastOpening = indexStack.pop();
+
+          map.put(i, lastOpening);
+        }
+      }
+    }
+    if(!indexStack.isEmpty()){
+      throw new IllegalArgumentException();
+    }
+   
+    // for (int j = 0; j < indexArray.size() / 2; j++) {
+    //   map.put(indexArray.get(indexArray.size() - 1 - j), indexArray.get(j));
+    // }
+    // store indext if matching other wise throw new error
+    //loop through map add first value as the key closing second as opening
+    return map;
   }
 
   /**
@@ -131,6 +167,52 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    return null;
+    Map<Integer, Integer> bracketMap = bracketMap(program);
+    
+    int instructionPointer = 0;
+    String outPutString = "";
+    
+    while(instructionPointer < program.length()){
+      // testAdd()
+      if (program.charAt(instructionPointer) == '+') { tapePointer.value++; }
+
+      // testSubtract()
+      else if  (program.charAt(instructionPointer) == '-') { tapePointer.value--; }
+
+      // testRightAndAdd()
+      else if (program.charAt(instructionPointer) == '>') {
+        if (tapePointer.next == null) {
+          tapePointer.next = new Node(0);
+          tapePointer.next.prev = tapePointer;
+
+        }
+        tapePointer = tapePointer.next;
+      }
+
+      // testLeftAndAdd()
+      else if (program.charAt(instructionPointer) == '<') {
+        if (tapePointer.prev == null) {
+          tapePointer.prev = new Node(0);
+          tapePointer.prev.next = tapeHead;
+          tapeHead = tapePointer.prev;
+        }
+        tapePointer = tapePointer.prev;
+        
+      }
+      // void testOutput()
+      else if (program.charAt(instructionPointer) == '.'){
+        char character = (char) tapePointer.value;
+        outPutString += String.valueOf(character);
+      }
+      //+++[>++<-]>  9 3
+
+      else if (program.charAt(instructionPointer) == ']'){
+        if(tapePointer.value != 0){
+          instructionPointer = bracketMap.get(instructionPointer);
+        }
+      }
+      instructionPointer++;
+    }
+    return outPutString.toString();
   }
 }
