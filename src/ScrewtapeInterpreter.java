@@ -1,5 +1,9 @@
+
+import java.util.EmptyStackException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -107,7 +111,25 @@ public class ScrewtapeInterpreter {
   public Map<Integer, Integer> bracketMap(String program) {
     // TODO: Implement this
     // Hint: use a stack
-    return null;
+    Map<Integer, Integer> map =  new HashMap<>();
+    Stack<Integer> charList = new Stack<>();
+    // program.toCharArray();
+
+    for(int i = 0; i < program.length();i++){
+      char c = program.charAt(i);
+      if(c == '['){
+        charList.push(i);
+      } else if ( c == ']'){
+        if(charList.isEmpty()){
+          throw new EmptyStackException();
+        }
+        int key = charList.pop();
+        map.put(i, key);
+      }
+     
+    }
+
+    return map;
   }
 
   /**
@@ -131,6 +153,79 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    return null;
+    Node head = this.tapeHead;
+    Node pointer = this.tapePointer;
+    // System.out.println(head.value);
+    String outWord = "";
+    Map<Integer, Integer> map = bracketMap(program);
+    // System.out.println(bracketMap(program));
+
+   
+    int count = 0;
+
+    
+
+    while(count < program.length()){
+
+
+      if(program.charAt(count) == '>'){
+        if(pointer.next == null){
+          Node newNode = new Node(0);
+          pointer.next = newNode;
+          newNode.prev = pointer;
+        }
+        pointer = pointer.next;
+        
+      }
+      if(program.charAt(count) == '<'){
+        if(pointer.prev == null){
+          Node newNode = new Node(0);
+          newNode.next = pointer;
+          pointer.prev = newNode;
+
+          tapeHead = newNode;
+        }
+        pointer = pointer.prev;
+        // System.out.println(getTapeData());
+        
+      }
+      if(program.charAt(count) == '+'){
+        pointer.value += 1;
+      }
+      if(program.charAt(count) == '-'){
+        pointer.value -= 1;
+        
+      }
+      
+      if(program.charAt(count) == '.'){
+      char let = (char) pointer.value;
+      outWord += let;
+      // System.out.println("pv  " + pointer.value);
+      // System.out.println("word  " + outWord);
+      }
+      if(program.charAt(count) == ']' && pointer.value != 0){
+        int n = map.get(count);
+        count = n;
+        // System.out.println(n);
+      } else {
+         count++;
+      }
+ 
+
+      // System.out.println(pointer.value);
+    //  System.out.println(outWord);
+      
+    }
+    // System.out.println(pointer.prev.value);
+    
+      tapePointer = pointer;
+
+      // System.out.println(getTapeData());
+      // System.out.println("pointer  "  + getTapePointerValue());
+      // System.out.println("final word=== " + outWord);
+   
+    
+    
+    return outWord;
   }
 }
