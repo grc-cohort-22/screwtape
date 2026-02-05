@@ -1,5 +1,7 @@
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -104,10 +106,23 @@ public class ScrewtapeInterpreter {
    * @return A map where each key-value pair represents a matching bracket pair.
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
-  public Map<Integer, Integer> bracketMap(String program) {
-    // TODO: Implement this
-    // Hint: use a stack
-    return null;
+  public Map<Integer, Integer> bracketMap(String program) { //Hint: use a stack
+    Map<Integer, Integer> theMap = new HashMap<>();
+    Stack<Integer> openBracket = new Stack<>();
+
+    for(int i = 0; i < program.length(); i++)
+    {
+      Character s = program.charAt(i);
+      if (s == '[') { openBracket.push(i); }
+      else if (s == ']') { 
+        if (openBracket.isEmpty()) throw new IllegalArgumentException();
+        int open = openBracket.pop();
+        theMap.put(i, open);
+      }
+    }
+
+    if(!openBracket.isEmpty()) throw new IllegalArgumentException();
+    return theMap;
   }
 
   /**
@@ -129,8 +144,40 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public String execute(String program) {
-    // TODO: Implement this
-    // If you get stuck, you can look at hint.md for a hint
-    return null;
+    String output = "";
+    Map<Integer, Integer> theBracketMap = bracketMap(program);
+
+    for(int i = 0; i < program.length(); i++) {
+      if(program.charAt(i) == '+') {
+        tapePointer.value++;
+      }
+      if(program.charAt(i) == '-') {
+        tapePointer.value--;
+      }
+      if(program.charAt(i) == '>') {
+        if (tapePointer.next == null) {
+          Node nextPiece = new Node(0);
+          nextPiece.prev = tapePointer;
+          tapePointer.next = nextPiece;
+        }
+        tapePointer = tapePointer.next;
+      }
+      if(program.charAt(i) == '<') {
+        if (tapePointer.prev == null) {
+          Node prevPiece = new Node(0);
+          prevPiece.next = tapePointer;
+          tapePointer.prev = prevPiece;
+          tapeHead = prevPiece;
+        }
+        tapePointer = tapePointer.prev;
+      }
+      if(program.charAt(i) == '.') {
+        output += (char) getTapePointerValue();
+      }
+      if(program.charAt(i) == ']') {
+        if(tapePointer.value != 0) { i = theBracketMap.get(i); }
+      }
+    }
+    return output;
   }
 }

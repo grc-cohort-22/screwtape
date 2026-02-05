@@ -41,10 +41,27 @@ class NodeTest {
     );
   }
 
-  
-  // TODO: Add test for list constructor when passed null list
-  // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  @Test // test for list constructor when null list is passed in
+  void testNullListConstructor() {
+    List<Integer> nullList = null;
 
+    // Act and Assert
+    assertThrows(IllegalArgumentException.class, () -> new Node(nullList));
+  }
+
+  @Test // test for list constructor that would be useful and cover new ground
+  void testListConstructorSingleValue() {
+    // Arrange
+    List<Integer> values = List.of(64);
+
+    // Act
+    Node head = new Node(values);
+
+    // Assert
+    assertEquals(64, head.value);
+    assertNull(head.next);
+    assertNull(head.prev);
+  }
 
   // -------- WAVE 2 -------
 
@@ -67,6 +84,34 @@ class NodeTest {
     assertEquals(List.of(5, 7, 3), values);
   }
 
-  // TODO: Add test for Node with no next or prev
-  // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  @Test // add test for Node with no next or prev
+  void testToListWithNoNextOrPrev() {
+    // Arrange
+    Node head = new Node(1);
+
+    // Act
+    List<Integer> values = head.toList();
+
+    // Assert
+    assertEquals(List.of(1), values);
+  }
+
+  @Test // test for list constructor that would be useful and cover new ground
+  void testToListWithDuplicateValues() {
+    // Arrange
+    Node head = new Node(7);
+    Node middle = new Node(7);
+    Node tail = new Node(7);
+
+    head.next = middle;
+    middle.prev = head;
+    middle.next = tail;
+    tail.prev = middle;
+
+    // Act
+    List<Integer> values = head.toList();
+
+    // Assert
+    assertEquals(List.of(7, 7, 7), values);
+  }
 }
