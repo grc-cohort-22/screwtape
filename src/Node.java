@@ -1,4 +1,6 @@
+import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * Represents a Node in a doubly linked list.
@@ -39,6 +41,20 @@ public class Node {
    */
   public Node(List<Integer> list) {
     // TODO: implement this
+    if (list.size() == 0 || list == null) {
+      throw new IllegalArgumentException();
+    }else{
+      value = list.get(0);
+      prev = null;
+      Node creator = this;
+      for(int i = 1; i < list.size(); i++){
+        Node newNode = new Node(list.get(i));
+        newNode.prev = creator;
+        creator.next = newNode;
+        creator = creator.next;
+      }
+    }
+    
   }
 
   /**
@@ -49,6 +65,13 @@ public class Node {
    */
   public List<Integer> toList() {
     // TODO: Implement this
-    return null;
+    List<Integer> list = new ArrayList<>();
+    Node current = this;
+    while(current.next != null){
+      list.add(current.value);
+      current = current.next;
+    }
+    list.add(current.value);
+    return list;
   }
 }

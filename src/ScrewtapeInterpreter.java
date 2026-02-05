@@ -1,5 +1,8 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -107,7 +110,31 @@ public class ScrewtapeInterpreter {
   public Map<Integer, Integer> bracketMap(String program) {
     // TODO: Implement this
     // Hint: use a stack
-    return null;
+
+    Map<Integer, Integer> bracketMap = new HashMap<>();
+    Stack<Integer> memStack = new Stack<>();
+    char[] charArray = program.toCharArray();
+
+    for(int i = 0; i < charArray.length; i++){
+      switch(charArray[i]){
+        case '[':
+          memStack.push(i);
+          break;
+        case ']':
+          if(memStack.isEmpty()){
+            throw new IllegalArgumentException("Please input a program with valid brackets");
+          }
+          bracketMap.put(i, memStack.pop());
+          break;
+      }
+    }
+    if(!memStack.isEmpty()){
+      throw new IllegalArgumentException("Please input a program with valid brackets");
+    }
+
+
+
+    return bracketMap;
   }
 
   /**
@@ -131,6 +158,53 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    return null;
+    Map<Integer, Integer> bracketMap = bracketMap(program);
+    String result = "";
+    int creationPointer = 0;
+
+    while(creationPointer < program.length()){
+      switch(program.charAt(creationPointer)){
+        case '+':
+          tapePointer.value++;
+          break;
+        case '-':
+          tapePointer.value--;
+          break;
+        case '>':
+          if(tapePointer.next != null){
+            tapePointer = tapePointer.next;
+          }else{
+            tapePointer.next = new Node(0);
+            tapePointer.next.prev = tapePointer;
+            tapePointer = tapePointer.next;
+          }
+          break;
+        case '<':
+          if(tapePointer.prev != null){
+            tapePointer = tapePointer.prev;
+          }else{
+            tapePointer.prev = new Node(0);
+            tapePointer.prev.next = tapePointer;
+            tapeHead = tapePointer.prev;
+            moveTapePointerToHead();
+          }
+          break;
+        case '.':
+          result += ""+((char)getTapePointerValue());
+          break;
+        case ']':
+          if(tapePointer.value !=0){
+            int move = bracketMap.get(creationPointer);
+            creationPointer = move;
+          }
+          break;
+      }
+      creationPointer++;
+    }
+
+
+
+    return result;
   }
 }
+
