@@ -1,4 +1,5 @@
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Represents a Node in a doubly linked list.
@@ -38,7 +39,17 @@ public class Node {
    * @throws IllegalArgumentException If the list is null or empty.
    */
   public Node(List<Integer> list) {
-    // TODO: implement this
+      if (list==null||list.size()==0) {
+        throw new IllegalArgumentException();
+      }
+      this.value = list.get(0);
+      Node current = this;
+      for (int i = 1; i < list.size(); i++) {
+        Node temp = new Node(list.get(i));
+        temp.prev=current;
+        current.next=temp;
+        current=current.next;
+      } 
   }
 
   /**
@@ -48,7 +59,14 @@ public class Node {
    * @return A list of integers representing the values in the linked list.
    */
   public List<Integer> toList() {
-    // TODO: Implement this
-    return null;
+    ArrayList<Integer> output = new ArrayList<Integer>();
+    output.add(this.value);
+    Node current = this;
+
+    while (current.next != null) {
+      current = current.next;
+      output.add(current.value);
+    }
+    return output;
   }
 }
