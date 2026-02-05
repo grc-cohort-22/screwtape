@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,6 +22,7 @@ public class Node {
    */
   public Node(int value) {
     this.value = value;
+
   }
 
   /**
@@ -39,6 +41,22 @@ public class Node {
    */
   public Node(List<Integer> list) {
     // TODO: implement this
+    if (list == null || list.isEmpty()) {
+      throw new IllegalArgumentException("list can not be null");
+    }
+    this.value = list.get(0);
+    this.prev = null;
+    this.next = null;
+
+    Node currrent = this;
+
+    for (int i = 1; i < list.size(); i++) {
+      Node newNode = new Node(list.get(i));
+      currrent.next = newNode;
+      newNode.prev = currrent;
+      currrent = newNode;
+    }
+
   }
 
   /**
@@ -46,9 +64,22 @@ public class Node {
    * Treats this node as the head, even if it has a previous value.
    *
    * @return A list of integers representing the values in the linked list.
+   * 
+   *         Remember that this is an instance method. `this` will get you a
+   *         pointer to the specific Node that the method is being called on.
+   *         Something along the lines of `Node current = this;` may be helpful.
    */
   public List<Integer> toList() {
     // TODO: Implement this
-    return null;
+    // System.out.println(next.value);
+    List<Integer> newList = new ArrayList<>();
+    Node current = this;
+
+    while (current != null) {
+      newList.add(current.value);
+      current = current.next;
+    }
+
+    return newList;
   }
 }
