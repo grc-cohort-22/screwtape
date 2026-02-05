@@ -1,5 +1,7 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -106,9 +108,33 @@ public class ScrewtapeInterpreter {
    */
   public Map<Integer, Integer> bracketMap(String program) {
     // TODO: Implement this
+    // error handling
+
+    Map<Integer, Integer> matchingBracket = new HashMap<>();
     // Hint: use a stack
-    return null;
+    Stack <Integer> openings = new Stack<>();
+
+    // loop through the integers
+    for(int i = 0; i < program.length(); i++) {
+      char current = program.charAt(i);
+      if (current == '[') {
+         openings.push(i);
+      }else if (current == ']') {
+        if(openings.isEmpty()){
+          throw new IllegalArgumentException("only closing bracket" + i);
+        }
+        matchingBracket.put(i, openings.pop());
+      }
+
+    }
+
+    if (!openings.isEmpty()){
+      throw new IllegalArgumentException("opening brackets are more than the closing brackets");
+    }
+
+    return matchingBracket;
   }
+
 
   /**
    * Executes a Screwtape program and returns the output as a string.
@@ -131,6 +157,62 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    return null;
+    //
+
+    int instructionPointer = 0; // index
+    StringBuilder outputString = new StringBuilder();
+
+      tapePointer = tapeHead;
+
+      Map<Integer, Integer> brackets = bracketMap(program);
+
+        while(instructionPointer < program.length()){
+          Node newNode = new Node (0);
+
+       if (program.charAt(instructionPointer) == '+') {
+          tapePointer.value++;
+       }
+       
+      if (program.charAt(instructionPointer) == '-') {
+          tapePointer.value--;
+       }
+
+       if (program.charAt(instructionPointer) == '>') {
+          if(tapePointer.next == null){
+            tapePointer.next = newNode;
+            newNode.prev = tapePointer;
+          };
+          tapePointer = tapePointer.next;
+       }
+
+         if (program.charAt(instructionPointer) == '<') {
+          if(tapePointer.prev == null){
+            tapePointer.prev = newNode;
+            tapePointer.prev.next = tapePointer;
+            tapeHead = tapePointer.prev;
+          };
+          tapePointer = tapePointer.prev;
+       }
+
+       if (program.charAt(instructionPointer) == '.'){
+        outputString.append((char) tapePointer.value);
+       }
+
+      if (program.charAt(instructionPointer) == ']') {
+          if(tapePointer.value != 0){
+            instructionPointer = brackets.get(instructionPointer);
+          }
+       }
+
+       instructionPointer++;
+    
+    }
+    
+    //StringBuilder outputString =
+    // ... So on for every instruction type
+
+    // instructionPointer++
+
+    return outputString.toString();
   }
 }

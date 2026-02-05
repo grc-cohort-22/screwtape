@@ -1,4 +1,7 @@
+import java.util.ArrayList;
 import java.util.List;
+
+
 
 /**
  * Represents a Node in a doubly linked list.
@@ -19,8 +22,9 @@ public class Node {
    *
    * @param value The value to store in this node.
    */
-  public Node(int value) {
+  public Node(int value ) {
     this.value = value;
+    
   }
 
   /**
@@ -39,6 +43,27 @@ public class Node {
    */
   public Node(List<Integer> list) {
     // TODO: implement this
+    if (list == null || list.isEmpty()) {
+      throw new IllegalArgumentException("list cannot be empty");
+    }
+   
+
+    this.value = list.get(0);
+    this.next = null;
+    Node last = this;
+
+    for(int i = 1; i < list.size(); i++) {
+    
+      Node newNode = new Node(list.get(i));
+      
+      newNode.prev= last;
+      last.next = newNode;
+      last = newNode;
+    
+
+    }
+
+
   }
 
   /**
@@ -49,6 +74,15 @@ public class Node {
    */
   public List<Integer> toList() {
     // TODO: Implement this
-    return null;
+    Node current = this;
+
+    List<Integer> newList = new ArrayList<>();
+
+    while(current != null){
+      newList.add(current.value);
+      current = current.next;
+    }
+
+    return newList;
   }
 }
