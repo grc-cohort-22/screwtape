@@ -185,8 +185,9 @@ public class ScrewtapeInterpreter {
     // int instructionPointer = 0;
     String outputString = "";
     char[] charProgram = program.toCharArray();
-    for (int instructionPointer = 0; instructionPointer < charProgram.length; instructionPointer++) {
 
+    for (int instructionPointer = 0; instructionPointer < charProgram.length; instructionPointer++) {
+      Node newNode = new Node(0);
       if (program.charAt(instructionPointer) == '+') {
 
         // increase the value of currrent node by the value of 1
@@ -197,12 +198,27 @@ public class ScrewtapeInterpreter {
         tapePointer.value--;
 
       }
-      // if (program.charAt(instructionPointer) == '>') {
+      if (program.charAt(instructionPointer) == '>') {
+        if (tapePointer.next == null) {
+          tapePointer.next = newNode;
+          newNode.prev = tapePointer.next;
 
-      // }
-      // if (program.charAt(instructionPointer) == '<') {
+        }
+        tapePointer = tapePointer.next;
 
-      // }
+      }
+      if (program.charAt(instructionPointer) == '<') {
+
+        if (tapePointer.prev == null) {
+          newNode.next = tapePointer;
+          tapePointer.prev = newNode;
+
+          tapeHead = newNode;
+
+        }
+        tapePointer = tapePointer.prev;
+
+      }
 
     }
 
