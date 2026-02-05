@@ -182,11 +182,16 @@ public class ScrewtapeInterpreter {
   public String execute(String program) {
     // TODO: Implement this
     // If you get stuck, you can look at hint.md for a hint
-    // int instructionPointer = 0;
+    int instructionPointer = 0;
     StringBuilder outputString = new StringBuilder();
     char[] charProgram = program.toCharArray();
+    tapePointer = tapeHead;
+    Map<Integer, Integer> brackets = bracketMap(program);
 
-    for (int instructionPointer = 0; instructionPointer < charProgram.length; instructionPointer++) {
+    // for (int instructionPointer = 0; instructionPointer < charProgram.length;
+    // instructionPointer++) {
+    while (instructionPointer < program.length()) {
+
       Node newNode = new Node(0);
       if (program.charAt(instructionPointer) == '+') {
 
@@ -201,7 +206,7 @@ public class ScrewtapeInterpreter {
       if (program.charAt(instructionPointer) == '>') {
         if (tapePointer.next == null) {
           tapePointer.next = newNode;
-          newNode.prev = tapePointer.next;
+          newNode.prev = tapePointer;
 
         }
         tapePointer = tapePointer.next;
@@ -210,10 +215,9 @@ public class ScrewtapeInterpreter {
       if (program.charAt(instructionPointer) == '<') {
 
         if (tapePointer.prev == null) {
-          newNode.next = tapePointer;
           tapePointer.prev = newNode;
-
-          tapeHead = newNode;
+          tapePointer.prev.next = tapePointer;
+          tapeHead = tapePointer.prev;
 
         }
         tapePointer = tapePointer.prev;
@@ -224,6 +228,19 @@ public class ScrewtapeInterpreter {
         outputString.append((char) tapePointer.value);
 
       }
+
+      // `[`: Do nothing
+      // `]`: If the value in the current memory node is not 0, jump back to the
+
+      if (program.charAt(instructionPointer) == ']') {
+        // `]`: If the value in the current memory node is not 0, jump back to the
+        if (tapePointer.value != 0) {
+          instructionPointer = brackets.get(instructionPointer);
+
+        }
+
+      }
+      instructionPointer++;
 
     }
 
