@@ -24,6 +24,7 @@ class NodeTest {
     assertNotNull(head.next.next);
     assertEquals(3, head.next.next.value);
     assertNull(head.next.next.next);
+
     assertEquals(head, head.next.prev);
     assertEquals(head.next, head.next.next.prev);
   }
@@ -43,9 +44,36 @@ class NodeTest {
 
   
   // TODO: Add test for list constructor when passed null list
+  @Test
+  void testListConstructorWithNullList() {
+    // Arrange
+    List<Integer> emptyList = null;
+
+    // Act and Assert
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new Node(emptyList),
+        "Expected constructor to throw IllegalArgumentException for a null list."
+    );
+  }
+
   // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  // Test with only 2 values
+  @Test
+  void testListConstructorWith67() {
+    // Arrange
+    List<Integer> values = List.of(6,7);
 
+    // Act
+    Node head = new Node(values);
 
+    // Assert
+    assertEquals(6, head.value);
+    assertNotNull(head.next);
+    assertEquals(7, head.next.value);
+    
+    assertEquals(head, head.next.prev);
+  }
   // -------- WAVE 2 -------
 
   @Test
@@ -68,5 +96,34 @@ class NodeTest {
   }
 
   // TODO: Add test for Node with no next or prev
-  // TODO: Add at least one more test for list constructor that would be useful and cover new ground.
+  @Test
+  void testToListWithOneValues() {
+    // Arrange
+    Node head = new Node(5);
+
+    // Act
+    List<Integer> values = head.toList();
+
+    // Assert
+    assertEquals(List.of(5), values);
+  }
+  // TODO: Add at least one more test for list constructor that would be useful and cover new ground.\
+  @Test
+  void testToListWithSameValue() {
+    // Arrange
+    Node head = new Node(7);
+    Node middle = new Node(7);
+    Node tail = new Node(7);
+
+    head.next = middle;
+    middle.prev = head;
+    middle.next = tail;
+    tail.prev = middle;
+
+    // Act
+    List<Integer> values = head.toList();
+
+    // Assert
+    assertEquals(List.of(7, 7, 7), values);
+  }
 }
