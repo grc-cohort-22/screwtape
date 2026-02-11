@@ -1,5 +1,7 @@
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Stack;
 
 /**
  * A Screwtape interpreter that executes programs written in the Screwtape esoteric programming language.
@@ -105,9 +107,28 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public Map<Integer, Integer> bracketMap(String program) {
-    // TODO: Implement this
-    // Hint: use a stack
-    return null;
+    Stack<Integer> openingIndices = new Stack<>();
+    Map<Integer, Integer> matchingIndices = new HashMap<>();
+    for (int i = 0; i < program.length(); i++) {
+      switch (program.charAt(i)) {
+        case '[':
+        openingIndices.push(i); // push onto indices stack
+        break;
+        case ']':
+        if (openingIndices.isEmpty()) {
+          throw new IllegalArgumentException();
+        }
+        int openingIndex = openingIndices.pop();
+        matchingIndices.put(i, openingIndex); //closing index is key, opening index is value
+        break;
+      }
+    }
+    //the HashMap should only contain the indices of matching opening and closing braces. If the stack is not empty,
+    //that means there are unmatching braces present in program, causing the method to throw an IllegalArgumentException().
+    if (!openingIndices.isEmpty()) {
+      throw new IllegalArgumentException();
+    }      
+    return matchingIndices;
   }
 
   /**
@@ -129,8 +150,52 @@ public class ScrewtapeInterpreter {
    * @throws IllegalArgumentException If the program contains unmatched brackets.
    */
   public String execute(String program) {
-    // TODO: Implement this
-    // If you get stuck, you can look at hint.md for a hint
-    return null;
+    int idx = 0;
+    String outputString = "";
+    tapePointer = tapeHead;
+
+    Map<Integer, Integer> matchingIndices = bracketMap(program);
+
+    while (idx < program.length()) {
+      switch (program.charAt(idx)) {
+        case '+':
+          tapePointer.value += 1;
+          break;
+        case '-':
+          tapePointer.value -= 1;
+          break;
+        case '>':
+          if (tapePointer.next == null) {
+            tapePointer.next = new Node(0);
+            tapePointer.next.prev = tapePointer;
+          }
+          tapePointer = tapePointer.next;
+          break;
+        case '<':
+          if (tapePointer.prev == null) {
+            tapePointer.prev = new Node(0);
+            tapePointer.prev.next = tapePointer;
+            tapeHead = tapePointer.prev;
+          }
+          tapePointer = tapePointer.prev;
+          break;
+        case '.':
+          // Linked lists store ASCII characters as integers (eg. lowercase 'a' is the integer value of 97). 
+          char outputChar = (char) tapePointer.value; // we can use type-casting to convert int to char
+          outputString += outputChar;
+          break;
+        case ']':
+          if (tapePointer.value != 0) {
+            Integer openingIndex = matchingIndices.get(idx); //the index of the closing bracket is used as a key to retrieve the opening bracket's index
+            if (openingIndex == null) {
+              throw new IllegalArgumentException();
+            }
+            idx = openingIndex; // jump to opening bracket using index
+          }
+          break;
+      }
+      idx++; //increment index
+    }
+    return outputString;
   }
 }
